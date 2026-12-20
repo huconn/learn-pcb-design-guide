@@ -10,15 +10,23 @@
   $: r = designSnubber({ fRingMHz, CparPF, Vin, fswKHz });
 
   // Snap to E12 / standard
-  const stdR = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100];
-  const stdC = [10, 22, 33, 47, 100, 220, 470, 1000, 2200, 4700];
-  function snap(v: number, list: number[]): number {
-    let best = list[0]; let d = Math.abs(v - list[0]);
-    for (const x of list) { const dd = Math.abs(v - x); if (dd < d) { d = dd; best = x; } }
-    return best;
+  // Nearest preferred value across all decades (ratio-wise, as E-series are geometric).
+  const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+  const E6 = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8];
+  function snap(v: number, series: number[]): number {
+    if (!(v > 0) || !isFinite(v)) return NaN;
+    const decade = Math.pow(10, Math.floor(Math.log10(v)));
+    let best = NaN, bestErr = Infinity;
+    for (const d of [decade, decade * 10]) {
+      for (const m of series) {
+        const err = Math.abs(Math.log(v / (m * d)));
+        if (err < bestErr) { bestErr = err; best = m * d; }
+      }
+    }
+    return Number(best.toPrecision(2));
   }
-  $: snappedR = snap(r.RsnubOhm, stdR);
-  $: snappedC = snap(r.CsnubPF, stdC);
+  $: snappedR = snap(r.RsnubOhm, E12);
+  $: snappedC = snap(r.CsnubPF, E6);
 
   function fmtR(v: number) { return `${v.toFixed(0)} Ω`; }
   function fmtC(v: number) { return v >= 1000 ? `${(v/1000).toFixed(1)} nF` : `${v.toFixed(0)} pF`; }
@@ -39,7 +47,7 @@
     <div class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-200">
       <b>측정 방법</b>:
       <ol class="list-decimal pl-5 mt-1 space-y-0.5">
-        <li>스코프 prove (1×, GND 스프링) 로 SW 노드 직접 접촉</li>
+        <li>스코프 probe (10×, GND 스프링 — 긴 GND 클립 금지) 로 SW 노드 직접 접촉</li>
         <li>HS-FET turn-on 직후 ringing 의 한 사이클 시간 측정 → 1/T = f_ring</li>
         <li>C_par 는 직접 측정 어려움 — 보통 50 ~ 200 pF 추정 (FET output cap + 트레이스 + 인덕터 winding)</li>
       </ol>

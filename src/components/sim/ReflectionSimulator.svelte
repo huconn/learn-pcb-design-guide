@@ -106,11 +106,14 @@
   function fmtG(g: number) { return g >= 0 ? `+${g.toFixed(2)}` : g.toFixed(2); }
 
   $: verdict = (() => {
-    const ag = Math.max(Math.abs(gS), Math.abs(gL));
-    if (ag < 0.1)  return { label: '우수',   color: 'emerald', note: '반사 거의 없음 · 매칭 상태' };
-    if (ag < 0.3)  return { label: '양호',   color: 'sky',     note: '경미한 반사 · 대부분 OK' };
-    if (ag < 0.6)  return { label: '주의',   color: 'amber',   note: '반사 눈에 띔 · ring/overshoot 가능' };
-    return                { label: '불량',   color: 'rose',    note: '강한 반사 · termination 필요' };
+    // Ringing needs a reflection at BOTH ends: each round trip scales the
+    // wave by Γs·Γl. One matched end (series or parallel termination) absorbs
+    // it after a single pass, so judge the product, not the larger of the two.
+    const ag = Math.abs(gS * gL);
+    if (ag < 0.05) return { label: '우수',   color: 'emerald', note: '한 쪽 이상이 매칭 — 반사가 한 번에 흡수됨' };
+    if (ag < 0.15) return { label: '양호',   color: 'sky',     note: '경미한 반사 · 대부분 OK' };
+    if (ag < 0.4)  return { label: '주의',   color: 'amber',   note: '반사 눈에 띔 · ring/overshoot 가능' };
+    return                { label: '불량',   color: 'rose',    note: '양 끝에서 강한 반사 · termination 필요' };
   })();
 
   const tone: Record<string, { bg: string; border: string; text: string }> = {

@@ -18,16 +18,29 @@
     { name: 'GbE / HDMI / DDR', Z: 100, tol: 10, color: '#10b981' },
   ];
 
+  const S_MIN = 2, S_MAX = 50; // must match the S slider range
+  let pickNote = '';
   function pickTarget(z: number) {
+    // Z_diff rises monotonically with S; check the reachable range first.
+    const zLo = diffPairZ(wMil, S_MIN, hMil, tMil, er).Zdiff;
+    const zHi = diffPairZ(wMil, S_MAX, hMil, tMil, er).Zdiff;
+    if (!(z >= zLo && z <= zHi)) {
+      pickNote = isFinite(zLo)
+        ? `현재 W · H 로는 S 만 바꿔서 ${z} Ω 를 만들 수 없습니다 (가능 범위 ${zLo.toFixed(0)} ~ ${zHi.toFixed(0)} Ω). W 또는 H 를 조정하세요.`
+        : 'W 가 H 에 비해 너무 넓습니다 — W 를 줄이거나 H 를 키우세요.';
+      return;
+    }
+    pickNote = '';
     // bisection: hold w, h, t, er; vary s to hit target Z_diff
-    let lo = 1, hi = 80;
+    let lo = S_MIN, hi = S_MAX;
     for (let i = 0; i < 50; i++) {
       const mid = (lo + hi) / 2;
       const z2 = diffPairZ(wMil, mid, hMil, tMil, er).Zdiff;
       if (z2 < z) lo = mid; else hi = mid;
     }
-    sMil = (lo + hi) / 2;
+    sMil = Math.round((lo + hi)) / 2; // nearest 0.5 mil (slider step)
   }
+  $: if (wMil || hMil || er || copperOz) pickNote = '';
 
   // SVG visualization
   const W_canvas = 480;
@@ -88,8 +101,13 @@
 
     <div class="text-4xl font-semibold font-mono text-indigo-700">
       {isFinite(r.Zdiff) ? r.Zdiff.toFixed(1) : '—'} <span class="text-2xl text-indigo-600">Ω</span>
-      <span class="text-base text-slate-500 font-normal ml-2">(single-ended Z₀ = {r.Z0.toFixed(1)} Ω)</span>
+      <span class="text-base text-slate-500 font-normal ml-2">(single-ended Z₀ = {isFinite(r.Z0) ? r.Z0.toFixed(1) : '—'} Ω)</span>
     </div>
+    {#if !isFinite(r.Zdiff)}
+      <p class="text-[12px] text-rose-700" role="status">W 가 H 에 비해 너무 넓어 IPC-2141 식의 유효 범위를 벗어났습니다 (w/h = {(wMil / hMil).toFixed(1)}). W 를 줄이거나 H 를 키우세요.</p>
+    {:else if pickNote}
+      <p class="text-[12px] text-amber-700" role="status">{pickNote}</p>
+    {/if}
 
     <!-- Target band visualization -->
     <div class="rounded-md border border-slate-200 bg-white p-3">

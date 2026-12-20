@@ -100,7 +100,7 @@
   <div class="rounded-lg border border-slate-200 bg-slate-50 p-5 space-y-4">
     <div class="flex items-baseline justify-between">
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase">Loop Inductance</div>
-      <div class="font-mono text-[10px] text-slate-500">L ≈ 0.2 × (h/w) × length  nH/mm</div>
+      <div class="font-mono text-[10px] text-slate-500">L ≈ 0.2 nH/mm × (h/w) × length</div>
     </div>
     <div class="text-4xl font-semibold font-mono text-indigo-700">
       {Ltotal < 10 ? Ltotal.toFixed(2) : Ltotal.toFixed(1)} <span class="text-2xl text-indigo-600">nH</span>

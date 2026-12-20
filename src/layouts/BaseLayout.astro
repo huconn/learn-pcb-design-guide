@@ -1,0 +1,96 @@
+---
+// Shared page shell: <head> metadata, sidebar, search modal, main column, footer.
+// Every page renders through this so head tags and the footer exist in one place.
+import '../styles/global.css';
+import Sidebar from '../components/ui/Sidebar.astro';
+import SearchModal from '../components/ui/SearchModal.astro';
+import { SITE_VERSION } from '../lib/version';
+import { BRANDING } from '../lib/branding';
+
+interface Props {
+  /** Page title without the site suffix. Omit on the home page. */
+  title?: string;
+  description: string;
+  activeSlug?: string;
+  activeSubSlug?: string;
+  /** Tailwind classes for <main> width / padding. */
+  mainClass?: string;
+  /** Set false to keep a page (e.g. 404) out of the search index and crawlers. */
+  indexable?: boolean;
+  ogType?: 'website' | 'article';
+}
+const {
+  title,
+  description,
+  activeSlug,
+  activeSubSlug,
+  mainClass = 'max-w-6xl py-8',
+  indexable = true,
+  ogType = 'website',
+} = Astro.props;
+
+const SITE_NAME = 'PCB Design Guide';
+const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · 인터랙티브 하드웨어 설계 가이드`;
+// Astro.url.pathname already includes the configured base.
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/pcb/favicon.svg" />
+    <link rel="alternate icon" href="/pcb/favicon.ico" sizes="any" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={BRANDING.xHandle} />
+    <meta name="theme-color" content="#4f46e5" />
+    {!indexable && <meta name="robots" content="noindex" />}
+    {indexable && canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="ko_KR" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content={`@${BRANDING.xHandle}`} />
+  </head>
+  <body class="bg-white text-slate-900 antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-indigo-600 focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+    >본문으로 건너뛰기</a>
+    <Sidebar activeSlug={activeSlug} activeSubSlug={activeSubSlug} />
+    <div class="lg:pl-64 print:pl-0">
+      <main
+        id="main"
+        tabindex="-1"
+        class:list={['mx-auto w-full px-5 sm:px-8 outline-none', mainClass]}
+        {...(indexable ? { 'data-pagefind-body': '' } : {})}
+      >
+        <slot />
+      </main>
+      <footer class="border-t border-slate-200 mt-16 print:mt-8">
+        <div class="mx-auto max-w-6xl px-5 sm:px-8 py-6 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>
+              © <a href={BRANDING.xUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-indigo-700">{BRANDING.xHandle}</a>
+            </span>
+            <span class="text-slate-300" aria-hidden="true">·</span>
+            <a href={BRANDING.emailHref} class="hover:text-indigo-700">{BRANDING.email}</a>
+            <span class="text-slate-300" aria-hidden="true">·</span>
+            {BRANDING.websiteUrl ? (
+              <a href={BRANDING.websiteUrl} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700">{BRANDING.websiteDisplay}</a>
+            ) : (
+              <a href={BRANDING.xUrl} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700">{BRANDING.xDisplay}</a>
+            )}
+          </div>
+          <a href="/pcb/changelog" class="font-mono text-slate-500 hover:text-indigo-700" title="Changelog">v{SITE_VERSION}</a>
+        </div>
+      </footer>
+    </div>
+    <SearchModal />
+  </body>
+</html>

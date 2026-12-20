@@ -10,11 +10,14 @@
     "build": "bash scripts/build.sh",
     "preview": "astro preview",
     "astro": "astro",
+    "check": "tsc --noEmit",
+    "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "^8.0.5",
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",

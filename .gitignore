@@ -34,3 +34,6 @@ lighthouse.json
 # vercel
 .vercel/
 .vercel
+
+# keep the template
+!.env.example

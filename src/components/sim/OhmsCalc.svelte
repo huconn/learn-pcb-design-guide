@@ -58,7 +58,7 @@
       </div>
     </div>
 
-    <svg viewBox="0 0 400 130" class="w-full mt-2">
+    <svg viewBox="0 0 400 138" class="w-full mt-2" role="img" aria-label="R1 · R2 분압 회로도">
       <rect width="400" height="130" fill="#fff" stroke="#e2e8f0" />
       <!-- Vin -->
       <text x="20" y="30" font-size="10" font-family="ui-monospace, monospace" fill="#0f172a">Vin = {Vin.toFixed(1)} V</text>

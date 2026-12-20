@@ -1,5 +1,5 @@
 ---
-import { CATEGORIES } from '../../lib/content/topics';
+import { CATEGORIES, topicHref } from '../../lib/content/topics';
 import { SITE_VERSION } from '../../lib/version';
 import { BRANDING } from '../../lib/branding';
 import SearchBox from './SearchBox.astro';
@@ -7,11 +7,24 @@ interface Props { activeSlug?: string; activeSubSlug?: string }
 const { activeSlug, activeSubSlug } = Astro.props;
 ---
 <!-- Mobile top bar — visible below lg -->
-<header class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+<header class="lg:hidden print:hidden sticky top-0 z-30 flex items-center justify-between gap-3 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
   <a href="/pcb/" class="block min-w-0">
     <div class="font-mono text-[10px] tracking-widest text-slate-500 truncate">HARDWARE · GUIDE</div>
     <div class="text-sm font-semibold text-slate-900 truncate">PCB Design Guide</div>
   </a>
+  <div class="flex shrink-0 items-center gap-2">
+  <button
+    type="button"
+    data-search-open
+    aria-haspopup="dialog"
+    aria-label="검색 열기"
+    class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+  >
+    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <line x1="21" y1="21" x2="16.5" y2="16.5" />
+    </svg>
+  </button>
   <button
     type="button"
     id="sidebar-toggle"
@@ -26,18 +39,19 @@ const { activeSlug, activeSubSlug } = Astro.props;
       <line x1="3" y1="18" x2="21" y2="18" />
     </svg>
   </button>
+  </div>
 </header>
 
 <!-- Backdrop — only on mobile when drawer open -->
 <div
   id="sidebar-backdrop"
-  class="lg:hidden fixed inset-0 z-30 bg-slate-900/40 opacity-0 pointer-events-none transition-opacity duration-200"
+  class="lg:hidden print:hidden fixed inset-0 z-30 bg-slate-900/40 opacity-0 pointer-events-none transition-opacity duration-200"
   aria-hidden="true"
 ></div>
 
 <aside
   id="sidebar"
-  class="fixed top-0 left-0 z-40 h-screen w-72 lg:w-64 shrink-0 flex flex-col border-r border-slate-200 bg-slate-50
+  class="print:hidden fixed top-0 left-0 z-40 h-screen w-72 lg:w-64 shrink-0 flex flex-col border-r border-slate-200 bg-slate-50
          transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
   aria-label="토픽 내비게이션"
 >
@@ -80,10 +94,10 @@ const { activeSlug, activeSubSlug } = Astro.props;
                 </li>
               );
             }
-            const topHref = t.subpages && t.subpages.length ? t.subpages[0].href : `/pcb/${t.slug}`;
+            const topHref = topicHref(t);
             return (
               <li>
-                <a href={topHref} class={baseClass + (active
+                <a href={topHref} aria-current={active && !t.subpages ? 'page' : undefined} class={baseClass + (active
                   ? ' bg-indigo-50 text-indigo-700 font-medium'
                   : ' text-slate-700 hover:bg-slate-100 hover:text-slate-900')}>
                   <span class="truncate">{t.title}</span>
@@ -95,7 +109,7 @@ const { activeSlug, activeSubSlug } = Astro.props;
                       const subActive = sp.slug === activeSubSlug;
                       return (
                         <li>
-                          <a href={sp.href} class={'block rounded-md pl-3 pr-3 py-1 text-[13px] ' + (subActive
+                          <a href={sp.href} aria-current={subActive ? 'page' : undefined} class={'block rounded-md pl-3 pr-3 py-1 text-[13px] ' + (subActive
                             ? 'text-indigo-700 font-medium'
                             : 'text-slate-500 hover:text-slate-900')}>
                             {sp.label}
@@ -129,40 +143,42 @@ const { activeSlug, activeSubSlug } = Astro.props;
   const backdrop = document.getElementById('sidebar-backdrop');
   const toggleBtn = document.getElementById('sidebar-toggle');
   const closeBtn = document.getElementById('sidebar-close');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+
+  // Below lg the drawer is translated off-screen but still in the DOM; `inert`
+  // keeps its links out of the tab order and away from screen readers.
+  function setOpen(open: boolean) {
+    if (!sidebar || !backdrop || !toggleBtn) return;
+    sidebar.classList.toggle('-translate-x-full', !open);
+    sidebar.classList.toggle('translate-x-0', open);
+    backdrop.classList.toggle('opacity-0', !open);
+    backdrop.classList.toggle('pointer-events-none', !open);
+    backdrop.classList.toggle('opacity-100', open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    sidebar.inert = !open && !desktop.matches;
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  const isOpen = () => toggleBtn?.getAttribute('aria-expanded') === 'true';
 
   function openSidebar() {
-    if (!sidebar || !backdrop || !toggleBtn) return;
-    sidebar.classList.remove('-translate-x-full');
-    sidebar.classList.add('translate-x-0');
-    backdrop.classList.remove('opacity-0', 'pointer-events-none');
-    backdrop.classList.add('opacity-100');
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
+    setOpen(true);
+    closeBtn?.focus();
   }
-  function closeSidebar() {
-    if (!sidebar || !backdrop || !toggleBtn) return;
-    if (window.matchMedia('(min-width: 1024px)').matches) return;
-    sidebar.classList.add('-translate-x-full');
-    sidebar.classList.remove('translate-x-0');
-    backdrop.classList.add('opacity-0', 'pointer-events-none');
-    backdrop.classList.remove('opacity-100');
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
+  function closeSidebar(restoreFocus = true) {
+    if (!isOpen()) return;
+    setOpen(false);
+    if (restoreFocus) toggleBtn?.focus();
   }
 
+  setOpen(false);
   toggleBtn?.addEventListener('click', openSidebar);
-  closeBtn?.addEventListener('click', closeSidebar);
-  backdrop?.addEventListener('click', closeSidebar);
+  closeBtn?.addEventListener('click', () => closeSidebar());
+  backdrop?.addEventListener('click', () => closeSidebar());
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeSidebar();
   });
-  // Reset state on viewport change to lg+
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
-    if (e.matches) {
-      backdrop?.classList.add('opacity-0', 'pointer-events-none');
-      backdrop?.classList.remove('opacity-100');
-      document.body.style.overflow = '';
-      toggleBtn?.setAttribute('aria-expanded', 'false');
-    }
-  });
+  // Fired by the search dialog so it never opens underneath the drawer.
+  document.addEventListener('sidebar:close', () => closeSidebar(false));
+  // Crossing the lg breakpoint in either direction resets to the closed state.
+  desktop.addEventListener('change', () => setOpen(false));
 </script>

@@ -11,6 +11,12 @@
 
   $: r = estimateThermal({ P_W, thetaJaBase, Tambient, copperAreaSqIn, thermalVias, TjMaxAbs });
 
+  // Headroom between ambient and the junction limit. Zero or negative means
+  // the part is over its limit before it dissipates anything.
+  $: headroom = TjMaxAbs - Tambient;
+  $: safeP = headroom > 0 ? headroom / r.thetaJaEff : 0;
+  $: utilisation = headroom > 0 ? (P_W * r.thetaJaEff) / headroom : Infinity;
+
   $: tier = (() => {
     const m = r.margin;
     if (m > 30)  return { label: '여유',   color: 'emerald', note: 'junction 한계 까지 30 °C 이상 마진' };
@@ -84,8 +90,14 @@
 
     <div class="pt-3 border-t border-slate-200">
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase mb-1">안전 P_max (현재 방열 조건에서)</div>
-      <div class="font-mono text-2xl text-slate-900">{(((TjMaxAbs - Tambient) / r.thetaJaEff)).toFixed(2)} W</div>
-      <div class="font-mono text-[11px] text-slate-500">현재 P_W = {P_W.toFixed(2)} W → 이용률 {(r.derate < 1 ? r.derate : 1).toFixed(0) === '1' ? '100%+' : ((P_W * r.thetaJaEff) / (TjMaxAbs - Tambient) * 100).toFixed(0) + '%'}</div>
+      <div class="font-mono text-2xl text-slate-900">{safeP.toFixed(2)} W</div>
+      <div class="font-mono text-[11px] {utilisation > 1 ? 'text-rose-600' : 'text-slate-500'}">
+        {#if headroom > 0}
+          현재 P = {P_W.toFixed(2)} W → 이용률 {(utilisation * 100).toFixed(0)}%
+        {:else}
+          T_a 가 T_j max 이상 — 전력을 전혀 소모할 수 없는 조건
+        {/if}
+      </div>
     </div>
 
     <div class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-200">

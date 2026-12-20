@@ -20,14 +20,19 @@
   $: Cplane = er * e0 * planeAreaM2 / planeSpacingM;
   $: CplaneNF = Cplane * 1e9;
 
-  // Approximate frequency where plane capacitance dominates
+  // Frequency above which the plane capacitance alone is below Z_target
+  // (|Z_C| = 1/ωC falls with frequency).
   $: fPlane = 1 / (2 * Math.PI * Ztarget * Cplane);
+  // Above the capacitive region the PDN looks inductive (|Z| = ωL), so
+  // holding Z_target up to f_max caps the total loop inductance.
+  $: LmaxPH = (Ztarget / (2 * Math.PI * fmaxMHz * 1e6)) * 1e12;
 
   function fmtZ(z: number) {
     if (z >= 1) return `${z.toFixed(2)} Ω`;
     return `${(z * 1000).toFixed(1)} mΩ`;
   }
   function fmtF(f: number) {
+    if (f >= 1e9) return `${(f / 1e9).toFixed(2)} GHz`;
     if (f >= 1e6) return `${(f / 1e6).toFixed(1)} MHz`;
     if (f >= 1e3) return `${(f / 1e3).toFixed(0)} kHz`;
     return `${f.toFixed(0)} Hz`;
@@ -87,7 +92,15 @@
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase mb-1">Plane 캐패시턴스 (Vcc ↔ GND)</div>
       <div class="font-mono text-2xl text-slate-900">{CplaneNF >= 1 ? CplaneNF.toFixed(1) + ' nF' : (CplaneNF * 1000).toFixed(0) + ' pF'}</div>
       <div class="text-[11px] font-mono text-slate-500">
-        ε_r·ε₀·A/d · plane 만으로 {fmtF(fPlane)} 까지 Z_t 이하 보장
+        ε_r·ε₀·A/d · plane cap 만으로는 <b>{fmtF(fPlane)} 이상</b>에서만 Z_t 이하 (그 아래는 MLCC 가 담당)
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200">
+      <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase mb-1">허용 루프 인덕턴스 @ f_max</div>
+      <div class="font-mono text-2xl text-slate-900">{LmaxPH >= 1000 ? `${(LmaxPH / 1000).toFixed(2)} nH` : `${LmaxPH.toFixed(0)} pH`}</div>
+      <div class="text-[11px] font-mono text-slate-500">
+        L_max = Z_t / (2π·f_max) — {fmaxMHz.toFixed(0)} MHz 까지 Z_t 를 지키려면 cap ESL + 비아 + 마운팅 인덕턴스의 병렬 합이 이 값 이하
       </div>
     </div>
 
@@ -98,8 +111,7 @@
         <li><span class="font-mono text-slate-500">~ 100 kHz</span> · Bulk cap (47/100/220 μF)</li>
         <li><span class="font-mono text-slate-500">~ 10 MHz</span> · MLCC 1~22 μF</li>
         <li><span class="font-mono text-slate-500">~ 100 MHz</span> · MLCC 100 nF × 다수 (IC 핀 옆)</li>
-        <li><span class="font-mono text-slate-500">{`>${(fPlane / 1e6).toFixed(0)} MHz`}</span> · Vcc/GND <b>plane 자체</b> (위 계산값)</li>
-        <li><span class="font-mono text-slate-500">&gt; 500 MHz</span> · 패키지 cap · 온칩 cap</li>
+        <li><span class="font-mono text-slate-500">&gt; 수백 MHz</span> · Vcc/GND <b>plane 자체</b> (이 보드는 {fmtF(fPlane)} 이상에서 유효) · 패키지 cap · 온칩 cap</li>
       </ul>
     </div>
 

@@ -25,7 +25,8 @@
   function fmtF(f: number) {
     if (f >= 1e6) return `${(f / 1e6).toFixed(2)} MHz`;
     if (f >= 1e3) return `${(f / 1e3).toFixed(2)} kHz`;
-    return `${f.toFixed(1)} Hz`;
+    if (f >= 1) return `${f.toFixed(1)} Hz`;
+    return `${(f * 1e3).toFixed(1)} mHz`;
   }
   function fmtTau(t: number) {
     if (t >= 1) return `${t.toFixed(3)} s`;
@@ -54,7 +55,8 @@
     return pts.join(' ');
   })();
   $: fcX = xScale(fc, fmin, fmax);
-  $: fSigX = xScale(fSignal, fmin, fmax);
+  // Keep the marker inside the plot area when the signal is off the axis range.
+  $: fSigX = Math.max(30, Math.min(390, xScale(fSignal, fmin, fmax)));
 
   // Verdict
   $: verdict = (() => {
@@ -77,7 +79,7 @@
       <div class="mt-1 text-sm text-slate-600">신호 → C → R → GND. R 은 다음 단의 입력 임피던스(또는 풀다운).</div>
     </div>
     <Slider id="r" label="R (다음 단 임피던스)" bind:value={Rohm} min={100}    max={5e6}  step={100} format={fmtR} />
-    <Slider id="c" label="C (커플링 캡)"        bind:value={CnF}  min={0.1}    max={47000} step={1}  format={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)} μF` : `${v.toFixed(1)} nF`} />
+    <Slider id="c" label="C (커플링 캡)"        bind:value={CnF}  min={0.1}    max={47000} step={0.1}  format={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)} μF` : `${v.toFixed(1)} nF`} />
     <Slider id="fs" label="신호 주파수"          bind:value={fSignal} min={1}   max={1e8}  step={1}   format={fmtF} />
 
     <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">

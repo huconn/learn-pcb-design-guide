@@ -11,7 +11,9 @@
   let LdcrMohm = 50;        // inductor DCR
   let Coss_pF = 200;        // FET output cap (switching loss)
 
-  $: D = Vout / Vin;        // duty cycle
+  // A buck can only step down: V_out must stay below V_in.
+  $: invalid = Vout >= Vin;
+  $: D = Math.min(1, Vout / Vin);   // duty cycle
   $: Pout = Vout * Iout;
   $: tSw = 1 / (fsw_kHz * 1000);
 
@@ -54,7 +56,6 @@
   };
 
   // Loss breakdown bar widths (normalized)
-  $: maxLoss = Math.max(Pcond, Psw, Pgate, 0.001);
   $: barCond = (Pcond / Ploss) * 100;
   $: barSw   = (Psw / Ploss) * 100;
   $: barGate = (Pgate / Ploss) * 100;
@@ -82,15 +83,21 @@
   <div class="rounded-lg border border-slate-200 bg-slate-50 p-5 space-y-3">
     <div class="flex items-baseline justify-between">
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase">Efficiency</div>
-      <div class="font-mono text-[10px] text-slate-500">D = V_out / V_in = {(D * 100).toFixed(1)}%</div>
+      <div class="font-mono text-[10px] text-slate-500">D = V_out / V_in = {invalid ? '—' : `${(D * 100).toFixed(1)}%`}</div>
     </div>
     <div class="text-4xl font-semibold font-mono text-indigo-700">
-      {(efficiency * 100).toFixed(1)} <span class="text-2xl text-indigo-600">%</span>
+      {invalid ? '—' : (efficiency * 100).toFixed(1)} <span class="text-2xl text-indigo-600">%</span>
     </div>
 
-    <div class={'rounded-md border p-2 ' + tone[tier.color]}>
-      <div class="font-mono text-[10px] tracking-widest uppercase">{tier.label}</div>
-    </div>
+    {#if invalid}
+      <div class={'rounded-md border p-2 text-sm ' + tone.rose} role="status">
+        <b>Buck 불가</b> — V_out ({Vout.toFixed(2)} V) 이 V_in ({Vin.toFixed(1)} V) 이상입니다. Buck 은 강압 전용 — boost / buck-boost 토폴로지가 필요합니다. 아래 손실 값은 의미가 없습니다.
+      </div>
+    {:else}
+      <div class={'rounded-md border p-2 ' + tone[tier.color]}>
+        <div class="font-mono text-[10px] tracking-widest uppercase">{tier.label}</div>
+      </div>
+    {/if}
 
     <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200 text-sm">
       <div>

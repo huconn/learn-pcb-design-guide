@@ -241,7 +241,7 @@ export const TOPICS: Topic[] = [
   CRYSTAL_LAYOUT, DFM, THERMAL, BUCK_LAYOUT, EMI_RADIATION, BMS_MOSFET, ISOLATION,
 ];
 
-/** Sidebar navigation tree — includes planned/coming-soon topics for visual richness */
+/** Sidebar navigation tree — also defines the site's reading order (see PAGE_SEQUENCE). */
 export const CATEGORIES: Category[] = [
   {
     id: 'practical',
@@ -269,3 +269,39 @@ export const CATEGORIES: Category[] = [
     topics: [RETURN_PATHS, ESD_PROTECTION, EMI_RADIATION],
   },
 ];
+
+/** Landing URL for a topic: its first subpage if it has any, else the topic root. */
+export function topicHref(t: Topic): string {
+  return t.subpages && t.subpages.length ? t.subpages[0].href : `/pcb/${t.slug}`;
+}
+
+export type PageRef = {
+  topicSlug: string;
+  subSlug?: string;
+  title: string;   // e.g. '디커플링 커패시터'
+  label?: string;  // subpage label, e.g. '기초 · 개념'
+  href: string;
+};
+
+/**
+ * Every published page in reading order (sidebar order, subpages expanded).
+ * Drives the prev/next links at the bottom of each topic page.
+ */
+export const PAGE_SEQUENCE: PageRef[] = CATEGORIES.flatMap((cat) =>
+  cat.topics
+    .filter((t) => t.status !== 'coming-soon')
+    .flatMap((t): PageRef[] =>
+      t.subpages && t.subpages.length
+        ? t.subpages.map((sp) => ({ topicSlug: t.slug, subSlug: sp.slug, title: t.title, label: sp.label, href: sp.href }))
+        : [{ topicSlug: t.slug, title: t.title, href: `/pcb/${t.slug}` }],
+    ),
+);
+
+/** Neighbours of a page in PAGE_SEQUENCE. A topic without subpages ignores subSlug. */
+export function adjacentPages(topicSlug: string, subSlug?: string): { prev?: PageRef; next?: PageRef } {
+  const i = PAGE_SEQUENCE.findIndex(
+    (p) => p.topicSlug === topicSlug && (p.subSlug === undefined || p.subSlug === subSlug),
+  );
+  if (i < 0) return {};
+  return { prev: PAGE_SEQUENCE[i - 1], next: PAGE_SEQUENCE[i + 1] };
+}

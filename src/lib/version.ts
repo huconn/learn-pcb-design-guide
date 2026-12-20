@@ -21,6 +21,38 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-20',
+    notes: 'Quality pass — site-wide audit of search, links, calculators and accessibility.',
+    added: [
+      'Prev / next links at the bottom of every topic page (sidebar reading order)',
+      'Home page grouped by category, with topic count and total reading time',
+      'Checklists remember ticks per page (localStorage) and show progress',
+      'Search: arrow-key navigation, single-syllable Hangul queries, search button in the mobile top bar',
+      'Print stylesheet, 404 page, sitemap, canonical + Open Graph metadata, skip-to-content link',
+      'PDN target-Z calculator: allowed loop inductance at f_max',
+      'Link checker (npm run check:links), type check (npm run check), CI workflow, 27 new unit tests',
+    ],
+    changed: [
+      'Shared BaseLayout — head tags and footer now live in one place instead of three',
+      'Basics / lab pages have distinct page titles',
+      'Reflection simulator verdict is based on the round-trip coefficient |Γs·Γl|, so series termination is no longer flagged as bad',
+      'FEXT in the crosstalk time sim now scales with coupled length and rise time, as its caption says',
+    ],
+    fixed: [
+      'Search never worked in production: the inline script contained TypeScript syntax, the dialog was trapped inside the sidebar, and result links had a doubled base path',
+      '40+ internal links and the four measurement-gallery images were missing the base path (404 when deployed under a sub-path)',
+      'Decoupling time-domain sim: the "0 caps" preset produced NaN; the integrator is now sub-stepped and capacitor ESR is actually modelled',
+      'Junction-temperature calculator showed "100%+" utilisation for any load below the limit',
+      'Trace-width calculator could recommend a width narrower than required above ~8 A',
+      'Load-cap, microstrip, diff-pair and buck calculators no longer show negative or NaN results at slider extremes',
+      'Two widgets on the crosstalk page shared slider ids, so a label could move the wrong slider',
+      'Snubber calculator snapped to a 10–100 Ω list only; now E12 / E6 across all decades',
+      'Mobile drawer links were keyboard-focusable while the drawer was closed',
+      'Changelog "repo" link pointed at an unrelated repository',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-04-27',
     notes: 'Power & safety chapter — three new topics on heat, switching, and isolation domains.',

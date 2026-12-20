@@ -22,7 +22,9 @@
   // Coupling coefficients from geometry (educational scaling)
   $: ratio = crosstalkRatio(sMil, hMil);
   $: Kb = ratio * 0.25;       // backward coupling (NEXT scale) — 0..0.25
-  $: Kf = ratio * 0.5;        // forward (FEXT) effective scale per coupling event
+  // Forward crosstalk grows with coupled length and edge rate:
+  //   V_FEXT ≈ −k_f · (T_d / t_rise) · V_s, and cannot exceed the aggressor.
+  $: Kf = Math.min(0.5, ratio * 0.15 * (Td / (tRiseNs * 1e-9)));
   $: tMax = Math.max(8 * (Td + tRiseNs * 1e-9), 5e-9);
   $: dt = Math.max(tMax / 600, 5e-12);
 
@@ -88,7 +90,7 @@
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase">Geometry</div>
       <Slider id="cs" label="S edge-to-edge" bind:value={sMil} min={1}  max={50} step={0.5} format={(v) => `${v.toFixed(1)} mil`} />
       <Slider id="ch" label="H plane"        bind:value={hMil} min={2}  max={20} step={0.5} format={(v) => `${v.toFixed(1)} mil`} />
-      <div class="text-[11px] font-mono text-slate-500">Kb = {Kb.toFixed(3)} · Kf = {Kf.toFixed(3)}</div>
+      <div class="text-[11px] font-mono text-slate-500">Kb = {Kb.toFixed(3)} · Kf·T_d/t_r = {Kf.toFixed(3)}</div>
     </div>
   </div>
 

@@ -13,12 +13,20 @@
   const targets = [
     { v: 50,  label: '50 Ω' },
     { v: 75,  label: '75 Ω' },
-    { v: 90,  label: '90 Ω (USB diff/2)' },
+    { v: 45,  label: '45 Ω (USB 90 Ω diff 의 한 쪽)' },
   ];
 
+  const W_MIN = 2, W_MAX = 60; // must match the W slider range
+  let jumpNote = '';
   function jumpTo(target: number) {
-    wMil = Math.max(2, Math.min(80, widthForZ0(target, hMil, tMil, er)));
+    const w = widthForZ0(target, hMil, tMil, er);
+    wMil = Math.round(Math.max(W_MIN, Math.min(W_MAX, w)) * 2) / 2;
+    jumpNote = w < W_MIN || w > W_MAX
+      ? `${target} Ω 에는 W ≈ ${w.toFixed(1)} mil 이 필요 — 슬라이더 범위 밖이라 ${wMil} mil 로 제한. H 를 조정해 보세요.`
+      : '';
   }
+  // Any manual geometry change invalidates the note.
+  $: if (hMil || er || copperOz) jumpNote = '';
 
   $: tier = (() => {
     if (Math.abs(Z0 - 50) < 5)  return { label: '~50 Ω', color: 'indigo' };
@@ -87,6 +95,11 @@
     <div class="text-4xl font-semibold font-mono text-indigo-700">
       {isFinite(Z0) ? Z0.toFixed(1) : '—'} <span class="text-2xl text-indigo-600">Ω</span>
     </div>
+    {#if !isFinite(Z0)}
+      <p class="text-[12px] text-rose-700" role="status">W 가 H 에 비해 너무 넓어 IPC-2141 식의 유효 범위를 벗어났습니다 (w/h = {(wMil / hMil).toFixed(1)}). W 를 줄이거나 H 를 키우세요.</p>
+    {:else if jumpNote}
+      <p class="text-[12px] text-amber-700" role="status">{jumpNote}</p>
+    {/if}
 
     <div class={'rounded-md border p-2 ' + tone[tier.color]}>
       <div class="font-mono text-[10px] tracking-widest uppercase">분류 · {tier.label}</div>

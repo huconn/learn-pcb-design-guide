@@ -6,11 +6,17 @@
   let Cstray_pF = 5;       // Estimated PCB + pin parasitic
   let symmetric = true;
   let C1_user_pF = 22;     // Used when not symmetric
-  let C2_user_pF = 22;
 
   // Required series-combination: C1·C2/(C1+C2) = CL - Cstray
   $: Cseries_target = CL_pF - Cstray_pF;
+  // Why no valid C1/C2 exists for the current inputs (null = fine).
+  $: problem = Cseries_target <= 0
+    ? `C_stray (${Cstray_pF} pF) 가 이미 C_L (${CL_pF} pF) 이상 — 외부 cap 으로는 맞출 수 없습니다. stray 를 줄이거나 C_L 이 더 큰 crystal 을 고르세요.`
+    : !symmetric && C1_user_pF <= Cseries_target
+      ? `C1 은 ${Cseries_target.toFixed(1)} pF (= C_L − C_stray) 보다 커야 합니다 — 직렬 합성은 항상 작은 쪽보다 작아집니다.`
+      : null;
   $: C1C2_required = (() => {
+    if (problem) return { C1: NaN, C2: NaN };
     if (symmetric) {
       const v = 2 * Cseries_target;
       return { C1: v, C2: v };
@@ -23,7 +29,7 @@
   })();
 
   // Snap to nearest standard E12 or commonly available cap value
-  const standardCaps = [1, 1.5, 2.2, 3.3, 4.7, 5.6, 6.8, 8.2, 10, 12, 15, 18, 22, 27, 33, 39, 47];
+  const standardCaps = [1, 1.5, 2.2, 3.3, 4.7, 5.6, 6.8, 8.2, 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100, 120, 150, 180, 220];
   function snap(v: number): number {
     if (!isFinite(v)) return NaN;
     let best = standardCaps[0];
@@ -96,7 +102,7 @@
           {isFinite(C1C2_required.C1) ? C1C2_required.C1.toFixed(1) : '—'} <span class="text-base text-indigo-500">pF</span>
         </div>
         <div class="font-mono text-[11px] text-slate-500 mt-1">
-          → 표준 <b class="text-slate-800">{snappedC1} pF</b>
+          → 표준 <b class="text-slate-800">{isFinite(snappedC1) ? `${snappedC1} pF` : '—'}</b>
         </div>
       </div>
       <div class="rounded-md border border-slate-200 bg-white p-3">
@@ -105,11 +111,17 @@
           {isFinite(C1C2_required.C2) ? C1C2_required.C2.toFixed(1) : '—'} <span class="text-base text-indigo-500">pF</span>
         </div>
         <div class="font-mono text-[11px] text-slate-500 mt-1">
-          → 표준 <b class="text-slate-800">{snappedC2} pF</b>
+          → 표준 <b class="text-slate-800">{isFinite(snappedC2) ? `${snappedC2} pF` : '—'}</b>
         </div>
       </div>
     </div>
 
+    {#if problem}
+    <div class={'rounded-md border p-3 ' + tone.rose} role="status">
+      <div class="font-mono text-[10px] tracking-widest uppercase">계산 불가</div>
+      <div class="mt-1 text-sm">{problem}</div>
+    </div>
+    {:else}
     <div class={'rounded-md border p-3 ' + tone[tier.color]}>
       <div class="font-mono text-[10px] tracking-widest uppercase">표준 값 적용 시 · {tier.label}</div>
       <div class="mt-1 text-sm">
@@ -117,6 +129,7 @@
         (목표 대비 <span class="font-mono">{deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(1)}%</span>) — {tier.note}
       </div>
     </div>
+    {/if}
 
     <div class="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-200">
       <b>실무 팁</b>:

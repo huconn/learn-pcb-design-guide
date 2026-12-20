@@ -53,10 +53,10 @@ import DecouplingCalculator from '../components/sim/DecouplingCalculator.svelte'
 <div class="mt-6">
   <Card id="verify" title="Measurement Gallery" subtitle="스코프 캡처 · 0 / 1 / 4 / 4+bulk caps · 같은 load step 에 대한 Vdd 응답">
     <MeasurementGallery shots={[
-      { key: 'none', label: '0 caps',    caption: 'cap 없음 — 기준 · 격렬한 ringing',         src: '/verify/vdd-0caps.png', setup: 'Iload step 0→1A, 1.0V rail · 50 mV/div · 300 ns/div', vpp: '580 mV' },
-      { key: 'one',  label: '1 cap',     caption: '10 μF × 1 · 진폭 절반으로',                src: '/verify/vdd-1cap.png',  setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '290 mV' },
-      { key: 'four', label: '4 caps',    caption: '10 μF × 4 (40 μF) · ringing 거의 사라짐',  src: '/verify/vdd-4caps.png', setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '95 mV'  },
-      { key: 'full', label: 'Full',      caption: '100 μF bulk + MLCC · 거의 평탄',          src: '/verify/vdd-full.png',  setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '22 mV' },
+      { key: 'none', label: '0 caps',    caption: 'cap 없음 — 기준 · 격렬한 ringing',         src: '/pcb/verify/vdd-0caps.png', setup: 'Iload step 0→1A, 1.0V rail · 50 mV/div · 300 ns/div', vpp: '580 mV' },
+      { key: 'one',  label: '1 cap',     caption: '10 μF × 1 · 진폭 절반으로',                src: '/pcb/verify/vdd-1cap.png',  setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '290 mV' },
+      { key: 'four', label: '4 caps',    caption: '10 μF × 4 (40 μF) · ringing 거의 사라짐',  src: '/pcb/verify/vdd-4caps.png', setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '95 mV'  },
+      { key: 'full', label: 'Full',      caption: '100 μF bulk + MLCC · 거의 평탄',          src: '/pcb/verify/vdd-full.png',  setup: 'Iload step 0→1A, 1.0V rail',                          vpp: '22 mV' },
     ]} />
   </Card>
 </div>
@@ -78,9 +78,9 @@ import DecouplingCalculator from '../components/sim/DecouplingCalculator.svelte'
   <Card id="further" title="더 깊이 / 다음 토픽">
     이 가이드의 시뮬레이션은 **교육용 직관 모델** 입니다. 수치는 ±30% 정도만 맞습니다. 실제 설계 검증은 SPICE 와 실측을 꼭 병행하세요.
 
-    - 개념 복습이 필요하면 [기초편](/decoupling-capacitor/basics)으로 돌아가세요.
-    - 관련 — return path 가 짧아야 cap 도 효과적: [Return Paths](/return-paths/basics)
-    - 관련 — 전원 트레이스의 폭은 흐를 전류로 결정: [Trace Geometry](/trace-geometry#width)
+    - 개념 복습이 필요하면 [기초편](/pcb/decoupling-capacitor/basics)으로 돌아가세요.
+    - 관련 — return path 가 짧아야 cap 도 효과적: [Return Paths](/pcb/return-paths/basics)
+    - 관련 — 전원 트레이스의 폭은 흐를 전류로 결정: [Trace Geometry](/pcb/trace-geometry#width)
     - 다음 토픽 (예정): PDN planning, Crosstalk, ESD
     - 피드백/오류 신고: (repo link)
   </Card>

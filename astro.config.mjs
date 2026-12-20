@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import svelte from '@astrojs/svelte';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
@@ -17,7 +18,7 @@ export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   trailingSlash: 'never',
-  integrations: [svelte(), mdx()],
+  integrations: [svelte(), mdx(), sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
   vite: { plugins: [tailwindcss()] },
   markdown: {
     remarkPlugins: [remarkMath],

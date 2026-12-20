@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="페이지를 찾을 수 없음" description="요청한 페이지가 없습니다." mainClass="max-w-3xl py-24" indexable={false}>
+  <div class="font-mono text-xs tracking-widest text-rose-500">404 · OPEN CIRCUIT</div>
+  <h1 class="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">페이지를 찾을 수 없습니다</h1>
+  <p class="mt-4 text-slate-600 leading-relaxed">
+    주소가 바뀌었거나 없는 페이지입니다. 신호가 돌아올 경로가 끊겼네요.
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3 text-sm">
+    <a href="/pcb/" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">전체 토픽 보기</a>
+    <button type="button" data-search-open class="rounded-md border border-slate-200 px-4 py-2 font-medium text-slate-700 hover:border-slate-300">검색하기 (⌘K)</button>
+  </div>
+</BaseLayout>

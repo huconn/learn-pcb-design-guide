@@ -9,9 +9,15 @@
 
   $: creep = creepageMm(workingV, pollution, material, grade);
   $: clear = clearanceMm(workingV, pollution, grade);
-  $: offsetPx = Math.min(360, creep * 20);
-  $: secX = 34 + offsetPx;
-  $: labelX = 34 + offsetPx / 2 - 30;
+  // Ruler: 0 mm sits at the PRI conductor's inner edge (x = 34) and the scale
+  // adapts so the SEC conductor (14 px wide) always fits in the 400 px canvas.
+  const RULER_X0 = 34, RULER_W = 340;
+  $: rulerMm = [5, 10, 20, 40, 80, 160].find((m) => creep <= m) ?? 160;
+  $: pxPerMm = RULER_W / rulerMm;
+  $: tickMm = rulerMm / 20;
+  $: offsetPx = Math.min(RULER_W, creep * pxPerMm);
+  $: secX = RULER_X0 + offsetPx;
+  $: labelX = Math.max(RULER_X0, Math.min(250, RULER_X0 + offsetPx / 2 - 60));
 
   function preset(name: string) {
     if (name === 'mains-eu')   { workingV = 250; pollution = 2; material = 'II';   grade = 'reinforced'; }
@@ -120,13 +126,13 @@
     <!-- Visual scale -->
     <div class="rounded-md border border-slate-200 bg-white p-3">
       <div class="font-mono text-[10px] tracking-widest text-slate-500 uppercase mb-2">시각화 (스케일 비교)</div>
-      <svg viewBox="0 0 400 80" class="w-full">
+      <svg viewBox="0 0 400 80" class="w-full" role="img" aria-label={`PRI 와 SEC 도체 사이 creepage ${creep.toFixed(2)} mm`}>
         <rect x="0" y="0" width="400" height="80" fill="#fff" />
-        <!-- 1mm grid reference -->
-        {#each Array(20).fill(0) as _, i}
-          <line x1={i * 20} y1="60" x2={i * 20} y2="68" stroke="#cbd5e1" stroke-width="0.5" />
+        <!-- ruler: 20 ticks across rulerMm, origin at the PRI inner edge -->
+        {#each Array(21).fill(0) as _, i}
+          <line x1={RULER_X0 + i * tickMm * pxPerMm} y1="60" x2={RULER_X0 + i * tickMm * pxPerMm} y2="68" stroke="#cbd5e1" stroke-width="0.5" />
           {#if i % 5 === 0}
-            <text x={i * 20 + 2} y="78" font-size="8" fill="#94a3b8" font-family="ui-monospace, monospace">{i} mm</text>
+            <text x={RULER_X0 + i * tickMm * pxPerMm + 2} y="78" font-size="8" fill="#94a3b8" font-family="ui-monospace, monospace">{i * tickMm} mm</text>
           {/if}
         {/each}
         <line x1="0" y1="60" x2="400" y2="60" stroke="#cbd5e1" />

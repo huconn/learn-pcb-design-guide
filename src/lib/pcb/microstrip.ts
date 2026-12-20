@@ -20,7 +20,11 @@ export function microstripZ0(
 ): number {
   const denom = 0.8 * w + t;
   if (denom <= 0 || h <= 0) return NaN;
-  return (87 / Math.sqrt(er + 1.41)) * Math.log((5.98 * h) / denom);
+  const ratio = (5.98 * h) / denom;
+  // ln(ratio) ≤ 0 means the trace is so wide relative to h that the formula
+  // would report a zero or negative impedance — far outside its valid range.
+  if (ratio <= 1) return NaN;
+  return (87 / Math.sqrt(er + 1.41)) * Math.log(ratio);
 }
 
 export function diffPairZ(

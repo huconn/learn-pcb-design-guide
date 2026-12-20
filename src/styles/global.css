@@ -44,7 +44,29 @@
 }
 
 html { scroll-behavior: smooth; background: #ffffff; }
+/* Sticky mobile top bar must not cover anchor targets. */
+:target { scroll-margin-top: 5rem; }
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
   color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: review-meeting handout. Navigation chrome is hidden via Tailwind's
+   print: variants on the components; the rules here handle content flow. */
+@media print {
+  html { background: #fff; }
+  body { font-size: 11pt; }
+  a { text-decoration: none; }
+  figure, table, svg, img, .katex-display { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  details > *:not(summary) { display: block; }
 }

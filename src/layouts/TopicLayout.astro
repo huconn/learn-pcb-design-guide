@@ -1,47 +1,39 @@
 ---
-import '../styles/global.css';
-import type { Topic } from '../lib/content/topics';
-import Sidebar from '../components/ui/Sidebar.astro';
-import { SITE_VERSION } from '../lib/version';
-import { BRANDING } from '../lib/branding';
+import BaseLayout from './BaseLayout.astro';
+import { adjacentPages, type Topic, type PageRef } from '../lib/content/topics';
 
 interface Props { topic: Topic; activeSubSlug?: string }
 const { topic, activeSubSlug } = Astro.props;
+
+const sub = topic.subpages?.find((sp) => sp.slug === activeSubSlug);
+// basics / lab pages of one topic would otherwise share an identical <title>.
+const title = sub ? `${topic.title} — ${sub.label}` : topic.title;
+const { prev, next } = adjacentPages(topic.slug, activeSubSlug);
+const pageName = (p: PageRef) => (p.label ? `${p.title} — ${p.label}` : p.title);
 ---
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/pcb/favicon.svg" />
-    <title>{topic.title} · PCB Design Guide</title>
-    <meta name="description" content={topic.subtitle} />
-    <meta name="author" content={BRANDING.xHandle} />
-  </head>
-  <body class="bg-white text-slate-900 antialiased">
-    <Sidebar activeSlug={topic.slug} activeSubSlug={activeSubSlug} />
-    <div class="lg:pl-64">
-      <main class="mx-auto w-full max-w-6xl px-5 sm:px-8 py-8" data-pagefind-body>
-        <slot />
-      </main>
-      <footer class="border-t border-slate-200 mt-16">
-        <div class="mx-auto max-w-6xl px-5 sm:px-8 py-6 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>
-              © <a href={BRANDING.xUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-indigo-700">{BRANDING.xHandle}</a>
-            </span>
-            <span class="text-slate-300" aria-hidden="true">·</span>
-            <a href={BRANDING.emailHref} class="hover:text-indigo-700">{BRANDING.email}</a>
-            <span class="text-slate-300" aria-hidden="true">·</span>
-            {BRANDING.websiteUrl ? (
-              <a href={BRANDING.websiteUrl} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700">{BRANDING.websiteDisplay}</a>
-            ) : (
-              <a href={BRANDING.xUrl} target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700">{BRANDING.xDisplay}</a>
-            )}
-          </div>
-          <a href="/pcb/changelog" class="font-mono text-slate-500 hover:text-indigo-700" title="Changelog">v{SITE_VERSION}</a>
-        </div>
-      </footer>
-    </div>
-  </body>
-</html>
+<BaseLayout
+  title={title}
+  description={`${topic.title} — ${topic.subtitle}`}
+  activeSlug={topic.slug}
+  activeSubSlug={activeSubSlug}
+  ogType="article"
+>
+  <slot />
+
+  {(prev || next) && (
+    <nav aria-label="이전 · 다음 페이지" class="mt-14 grid gap-3 sm:grid-cols-2 print:hidden" data-pagefind-ignore>
+      {prev ? (
+        <a href={prev.href} rel="prev" class="group rounded-lg border border-slate-200 p-4 hover:border-indigo-300 hover:shadow-sm transition">
+          <div class="font-mono text-[10px] tracking-widest text-slate-400">← 이전</div>
+          <div class="mt-1 text-sm font-medium text-slate-800 group-hover:text-indigo-700">{pageName(prev)}</div>
+        </a>
+      ) : <span class="hidden sm:block"></span>}
+      {next && (
+        <a href={next.href} rel="next" class="group rounded-lg border border-slate-200 p-4 text-right hover:border-indigo-300 hover:shadow-sm transition">
+          <div class="font-mono text-[10px] tracking-widest text-slate-400">다음 →</div>
+          <div class="mt-1 text-sm font-medium text-slate-800 group-hover:text-indigo-700">{pageName(next)}</div>
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>

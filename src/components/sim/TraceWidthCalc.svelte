@@ -17,12 +17,11 @@
   $: widthMm = milToMm(widthMil);
 
   // Headroom: actual capacity if we use the next "round-up" width (e.g. 8/12/20 mil)
-  $: snapped = (() => {
-    const candidates = [4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 70, 100, 150, 200];
-    for (const w of candidates) if (w >= widthMil) return w;
-    return candidates[candidates.length - 1];
-  })();
-  $: snappedI = maxCurrentForTrace(snapped, copperOz, tempRiseC, external);
+  const CANDIDATES = [4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 70, 100, 150, 200];
+  // null = wider than any sensible single trace; never suggest a width that
+  // carries less than the requested current.
+  $: snapped = CANDIDATES.find((w) => w >= widthMil) ?? null;
+  $: snappedI = snapped === null ? NaN : maxCurrentForTrace(snapped, copperOz, tempRiseC, external);
 
   $: tier = (() => {
     if (currentA < 0.5) return { label: '소신호',  color: 'sky' };
@@ -96,7 +95,11 @@
     <div class={'rounded-md border p-3 ' + c.bg + ' ' + c.border}>
       <div class={'font-mono text-[10px] tracking-widest uppercase ' + c.text}>구분 · {tier.label}</div>
       <div class={'mt-0.5 text-sm ' + c.text}>
-        디자인 시 다음 표준 폭으로 round-up 권장: <b>{snapped} mil</b> (실제 용량 {snappedI.toFixed(2)} A).
+        {#if snapped !== null}
+          디자인 시 다음 표준 폭으로 round-up 권장: <b>{snapped} mil</b> (실제 용량 {snappedI.toFixed(2)} A).
+        {:else}
+          <b>단일 트레이스로는 비현실적인 폭</b> ({CANDIDATES[CANDIDATES.length - 1]} mil 초과) — 더 두꺼운 동박, copper pour / plane, 여러 층 병렬 + 비아 스티칭, 또는 버스바를 검토하세요.
+        {/if}
       </div>
     </div>
 

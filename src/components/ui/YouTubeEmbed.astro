@@ -38,10 +38,10 @@ const thumb = `https://i.ytimg.com/vi/${id}/${thumbQuality}.jpg`;
     </div>
   )}
 
+  <div class="relative w-full bg-slate-950" style="aspect-ratio: 16 / 9;">
   <button
     type="button"
-    class="yt-facade group relative block w-full bg-slate-950"
-    style="aspect-ratio: 16 / 9;"
+    class="yt-facade group absolute inset-0 block h-full w-full"
     data-id={id}
     data-start={start}
     aria-label={title ? `재생: ${title}` : 'YouTube 영상 재생'}
@@ -63,6 +63,7 @@ const thumb = `https://i.ytimg.com/vi/${id}/${thumbQuality}.jpg`;
     </span>
     <span class="absolute bottom-2 right-2 font-mono text-[10px] tracking-widest text-white/70 bg-black/40 px-1.5 py-0.5 rounded">YouTube</span>
   </button>
+  </div>
 
   {caption && (
     <figcaption class="px-4 pt-2 pb-3 text-xs text-slate-600 leading-relaxed">{caption}</figcaption>
@@ -93,7 +94,7 @@ const thumb = `https://i.ytimg.com/vi/${id}/${thumbQuality}.jpg`;
     iframe.allowFullscreen = true;
     iframe.loading = 'eager';
     iframe.className = 'absolute inset-0 w-full h-full border-0';
-    // Wrap in same aspect-ratio container by replacing the button itself
+    // The parent <div> is the positioned 16:9 box, so the iframe fills it.
     facade.replaceWith(iframe);
   });
 </script>

@@ -90,6 +90,6 @@
       <span class="font-mono text-[10px] text-indigo-600">100μF + 10μF + 100nF×4</span>
     </div>
     <div bind:this={rightEl} class="h-[220px] w-full"></div>
-    <p class="mt-3 text-sm text-slate-700">여러 값을 섞으면 전 주파수에서 임피던스가 고르게 낮아짐. 타겟선 아래 유지.</p>
+    <p class="mt-3 text-sm text-slate-700">여러 값을 섞으면 훨씬 넓은 대역에서 임피던스가 낮아짐. 다만 cap 사이의 anti-resonance 봉우리와 ESL 이 지배하는 수십 MHz 이상은 여전히 타겟을 넘을 수 있음 — 그 영역은 plane · 패키지 cap 의 몫.</p>
   </div>
 </div>

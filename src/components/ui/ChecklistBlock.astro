@@ -1,17 +1,62 @@
 ---
+// Review checklist. Ticks are remembered per page in localStorage so a
+// reviewer can leave and come back; nothing is sent anywhere.
 interface Item { text: string; anchor?: string }
 interface Props { items: Item[] }
 const { items } = Astro.props;
 ---
-<ul class="not-prose my-4 space-y-2">
-  {items.map((it) => (
-    <li class="flex items-start gap-3">
-      <label class="flex items-start gap-3 cursor-pointer">
-        <input type="checkbox" class="mt-1 h-4 w-4 accent-sky-600" />
+<div class="not-prose my-4" data-checklist>
+  <ul class="space-y-2">
+    {items.map((it) => (
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-sky-600" aria-label={it.text} />
         <span class="text-slate-800">
           {it.anchor ? <a href={`#${it.anchor}`} class="underline decoration-slate-300 hover:decoration-sky-600">{it.text}</a> : it.text}
         </span>
-      </label>
-    </li>
-  ))}
-</ul>
+      </li>
+    ))}
+  </ul>
+  <div class="mt-4 flex items-center gap-3 font-mono text-[11px] text-slate-500 print:hidden">
+    <span data-checklist-count aria-live="polite">0 / {items.length} 완료</span>
+    <button type="button" data-checklist-reset class="underline decoration-slate-300 hover:text-slate-900">초기화</button>
+  </div>
+</div>
+
+<script>
+  const lists = document.querySelectorAll<HTMLElement>('[data-checklist]');
+  lists.forEach((root, listIndex) => {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    const count = root.querySelector<HTMLElement>('[data-checklist-count]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-checklist-reset]');
+    const key = `pcb-guide:checklist:${location.pathname.replace(/\/+$/, '')}:${listIndex}`;
+
+    const render = () => {
+      if (count) count.textContent = `${boxes.filter((b) => b.checked).length} / ${boxes.length} 완료`;
+    };
+    const save = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(boxes.map((b) => b.checked)));
+      } catch {
+        // Storage unavailable (private mode / blocked) — ticks just won't persist.
+      }
+    };
+
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+      // Ignore state saved for a different version of the list.
+      if (Array.isArray(saved) && saved.length === boxes.length) {
+        boxes.forEach((b, i) => { b.checked = saved[i] === true; });
+      }
+    } catch {
+      // Corrupt or unavailable storage — start unticked.
+    }
+    render();
+
+    root.addEventListener('change', () => { save(); render(); });
+    reset?.addEventListener('click', () => {
+      boxes.forEach((b) => { b.checked = false; });
+      save();
+      render();
+    });
+  });
+</script>

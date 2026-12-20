@@ -42,10 +42,11 @@
   $: rightX = cx + spacingPx / 2;
 
   // Aggressor pulse (left). Show coupled victim trace amplitude visually.
+  const S_MAX = 80; // must match the S slider range
   function setSpacingByRatio(r: number) {
     // ratio = 1/(1+(s/h)^2) -> s/h = sqrt(1/ratio - 1)
     const sh = Math.sqrt(1 / r - 1);
-    sMil = Math.max(0.5, sh * hMil);
+    sMil = Math.min(S_MAX, Math.max(0.5, Math.round(sh * hMil * 2) / 2));
   }
 </script>
 
@@ -63,7 +64,7 @@
       <div class="text-[12px] text-slate-500 mb-2">바로가기</div>
       <div class="flex flex-wrap gap-1.5 text-sm">
         <button type="button" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 hover:bg-slate-50" on:click={() => (sMil = 2 * wMil)}>3W rule (s = 2W)</button>
-        <button type="button" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 hover:bg-slate-50" on:click={() => (sMil = 4 * wMil)}>5W (안전)</button>
+        <button type="button" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 hover:bg-slate-50" on:click={() => (sMil = Math.min(S_MAX, 4 * wMil))}>5W (안전)</button>
         <button type="button" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 hover:bg-slate-50" on:click={() => setSpacingByRatio(0.01)}>-40 dB 까지</button>
       </div>
     </div>
