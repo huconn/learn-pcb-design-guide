@@ -4,6 +4,13 @@ All notable changes are kept in this file. Format follows [Keep a Changelog](htt
 
 The site's machine-readable mirror lives at [`src/lib/version.ts`](src/lib/version.ts).
 
+## [0.7.0] — 2026-12-20
+
+Dark mode.
+
+### Added
+- Dark mode — follows the OS setting by default, with a toggle in the sidebar (and mobile top bar) that is remembered per browser
+
 ## [0.6.0] — 2026-12-20
 
 Quality pass — site-wide audit of search, links, calculators and accessibility.

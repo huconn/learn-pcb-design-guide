@@ -21,6 +21,14 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-20',
+    notes: 'Dark mode.',
+    added: [
+      'Dark mode — follows the OS setting by default, with a toggle in the sidebar (and mobile top bar) that is remembered per browser',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-20',
     notes: 'Quality pass — site-wide audit of search, links, calculators and accessibility.',

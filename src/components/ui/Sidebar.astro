@@ -3,6 +3,7 @@ import { CATEGORIES, topicHref } from '../../lib/content/topics';
 import { SITE_VERSION } from '../../lib/version';
 import { BRANDING } from '../../lib/branding';
 import SearchBox from './SearchBox.astro';
+import ThemeToggle from './ThemeToggle.astro';
 interface Props { activeSlug?: string; activeSubSlug?: string }
 const { activeSlug, activeSubSlug } = Astro.props;
 ---
@@ -13,6 +14,7 @@ const { activeSlug, activeSubSlug } = Astro.props;
     <div class="text-sm font-semibold text-slate-900 truncate">PCB Design Guide</div>
   </a>
   <div class="flex shrink-0 items-center gap-2">
+  <ThemeToggle class="w-10 h-10" />
   <button
     type="button"
     data-search-open
@@ -72,8 +74,9 @@ const { activeSlug, activeSubSlug } = Astro.props;
       </svg>
     </button>
   </div>
-  <div class="px-3 pt-3 pb-2 border-b border-slate-200">
-    <SearchBox />
+  <div class="flex items-center gap-2 px-3 pt-3 pb-2 border-b border-slate-200">
+    <div class="min-w-0 flex-1"><SearchBox /></div>
+    <ThemeToggle class="hidden lg:inline-flex h-[34px] w-[34px] shrink-0" />
   </div>
   <nav class="flex-1 overflow-y-auto px-3 py-4 text-sm">
     {CATEGORIES.map((cat) => (
